@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,
 button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:12px;padding:9px 13px;cursor:pointer}
 button.on,button.m{background:var(--ac);border-color:var(--ac);color:#fff}
 button.m{width:100%;padding:14px;font-weight:700;font-size:16px;margin-top:10px}
-button:disabled{opacity:.5}progress{width:100%;margin-top:12px}
+button:disabled{opacity:.5}progress{width:100%;margin-top:12px}.file-row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--bd);padding:10px 0}.file-row:first-child{border-top:0}.file-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-row button{padding:6px 8px;font-size:12px}
 </style></head><body><div class="w">
 <h1>🎹 استودیو موسیقی پس‌زمینه</h1>
 <p class="mu">برای ویدیو، پادکست و ریل؛ موسیقی بدون کپی‌رایت که همین‌جا ساخته می‌شود.</p>
@@ -30,8 +30,9 @@ button:disabled{opacity:.5}progress{width:100%;margin-top:12px}
 <button id="go" class="m">ساخت آهنگ</button>
 <progress id="pg" hidden max="1" value="0"></progress>
 <p id="ms" class="mu"></p>
-<button id="sv" class="m" hidden>⬇ ذخیره فایل</button>
-<p class="mu">فایل MP3 داخل یک ZIP ذخیره می‌شود؛ بعد از ذخیره، آن را باز کنید.</p>
+<button id="sv" class="m" hidden>⬇ ذخیره در حافظه گوشی</button>
+<div class="c"><b>فایل‌های ذخیره‌شده</b><div id="files" class="mu">هنوز فایلی ذخیره نشده است.</div><button id="rf">↻ تازه‌سازی فهرست</button></div>
+<p class="mu">فایل MP3 داخل یک ZIP ذخیره می‌شود؛ بعد از ذخیره، آن را باز کنید. در Android فایل‌ها در پوشه Documents برنامه ذخیره می‌شوند.</p>
 </div>
 <script src="vendor/lame.min.js"></script>
 <script>
@@ -147,6 +148,14 @@ $('#go').onclick=async()=>{
  M.textContent='آماده شد ✅ ('+(blob.size/1048576).toFixed(1)+' مگابایت)';$('#sv').hidden=false;
  }catch(e){M.textContent='ساخت متوقف شد: '+(e.message||e)}
  G.disabled=false;P.hidden=true};
-$('#sv').onclick=()=>{
- try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#ms').textContent='فایل دانلود شد ✅'}catch(e){$('#ms').textContent='ذخیره نشد ('+(e.message||'خطا')+')'}};
+const cap=()=>window.Capacitor?.Plugins||{},fs=()=>cap().Filesystem,share=()=>cap().Share,DIR=()=>cap().Filesystem?.Directory?.Documents||'DOCUMENTS',metaKey='bgm_saved_meta';
+const blob64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(b)}),savedMeta=()=>{try{return JSON.parse(localStorage.getItem(metaKey)||'{}')}catch{return{}}},saveMeta=m=>localStorage.setItem(metaKey,JSON.stringify(m));
+async function refreshFiles(){const box=$('#files'),f=fs();if(!f){box.textContent='فهرست native فقط داخل نسخه Android در دسترس است.';return}try{const r=await f.readdir({path:'',directory:DIR()});const files=(r.files||[]).filter(x=>/\.(zip|mp3|wav)$/i.test(x.name));if(!files.length){box.textContent='هنوز فایلی ذخیره نشده است.';return}const m=savedMeta();box.innerHTML='';files.sort((a,b)=>(b.mtime||0)-(a.mtime||0)).forEach(x=>{const row=document.createElement('div');row.className='file-row';const name=document.createElement('span');name.className='file-name';name.textContent=x.name;const play=document.createElement('button');play.textContent='▶';play.title='پخش';play.onclick=()=>playFile(x.name);const sh=document.createElement('button');sh.textContent='↗';sh.title='اشتراک‌گذاری';sh.onclick=()=>shareFile(x.name);const rn=document.createElement('button');rn.textContent='✎';rn.title='تغییر نام';rn.onclick=()=>renameFile(x.name);const del=document.createElement('button');del.textContent='×';del.title='حذف';del.onclick=()=>deleteFile(x.name);row.append(name,play,sh,rn,del);box.append(row)})}catch(e){box.textContent='خواندن فایل‌ها ممکن نشد: '+(e.message||e)}}
+async function saveNative(){const f=fs();if(!f){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#ms').textContent='فایل دانلود شد ✅';return}try{await f.writeFile({path:fn,data:await blob64(blob),directory:DIR(),recursive:true});const m=savedMeta();m[fn]={prompt:$('#pr').value||'',created:new Date().toISOString()};saveMeta(m);$('#ms').textContent='در حافظه گوشی ذخیره شد ✅';refreshFiles()}catch(e){$('#ms').textContent='ذخیره نشد: '+(e.message||e)}}
+async function readSaved(name){const f=fs();return f.readFile({path:name,directory:DIR()})}
+async function playFile(name){try{const r=await readSaved(name),src='data:application/zip;base64,'+r.data;const a=new Audio(src);a.play().catch(()=>$('#ms').textContent='پخش فایل ZIP ممکن نیست؛ ابتدا آن را از حالت فشرده خارج کنید.')}catch(e){$('#ms').textContent='پخش نشد: '+(e.message||e)}}
+async function shareFile(name){try{const f=fs(),u=await f.getUri({path:name,directory:DIR()});if(share())await share().share({title:'موسیقی ساخته‌شده',text:name,url:u.uri});else $('#ms').textContent='اشتراک‌گذاری فقط در نسخه Android در دسترس است.'}catch(e){$('#ms').textContent='اشتراک‌گذاری نشد: '+(e.message||e)}}
+async function renameFile(oldName){const next=prompt('نام جدید فایل را وارد کنید',oldName);if(!next||next==oldName)return;try{await fs().rename({from:oldName,to:next,directory:DIR()});const m=savedMeta();if(m[oldName]){m[next]=m[oldName];delete m[oldName];saveMeta(m)};refreshFiles()}catch(e){$('#ms').textContent='تغییر نام نشد: '+(e.message||e)}}
+async function deleteFile(name){if(!confirm('این فایل حذف شود؟'))return;try{await fs().deleteFile({path:name,directory:DIR()});const m=savedMeta();delete m[name];saveMeta(m);refreshFiles();$('#ms').textContent='فایل حذف شد.'}catch(e){$('#ms').textContent='حذف نشد: '+(e.message||e)}}
+$('#sv').onclick=saveNative;$('#rf').onclick=refreshFiles;refreshFiles();
 </script></body></html>
