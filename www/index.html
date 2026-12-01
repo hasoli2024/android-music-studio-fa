@@ -9,7 +9,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,sans-serif}
 .w{max-width:560px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0}.mu{color:var(--mu);font-size:13px}
-.c{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}textarea{width:100%;box-sizing:border-box;min-height:82px;margin-top:9px;padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;resize:vertical;line-height:1.8}textarea:focus{outline:2px solid var(--ac);border-color:var(--ac)}
 .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:12px;padding:9px 13px;cursor:pointer}
 button.on,button.m{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -18,6 +18,9 @@ button:disabled{opacity:.5}progress{width:100%;margin-top:12px}
 </style></head><body><div class="w">
 <h1>🎹 استودیو موسیقی پس‌زمینه</h1>
 <p class="mu">برای ویدیو، پادکست و ریل؛ موسیقی بدون کپی‌رایت که همین‌جا ساخته می‌شود.</p>
+<div class="c"><b>پرامپت موسیقی</b><textarea id="pr" dir="auto" placeholder="مثلاً: یک موسیقی آرام ژاپنی برای مطالعه، با فضای بارانی و مینیمال"></textarea>
+<b>متن ترانه یا ایدهٔ تکمیلی <span class="mu">(اختیاری)</span></b><textarea id="ly" dir="auto" placeholder="مثلاً: شب آرام است و صدای باران می‌آید…"></textarea>
+<p class="mu">پرامپت فارسی و انگلیسی پذیرفته می‌شود. متن واردشده روی انتخاب فضا، سبک، ریتم و موتیف موسیقی اثر می‌گذارد. خروجی فعلی بی‌کلام است.</p></div>
 <div class="c"><b>حس و حال</b><div id="mo" class="ch"></div></div>
 <div class="c"><b>سبک</b><div id="sy" class="ch"></div></div>
 <div class="c"><b>مدت: <span id="dl">3</span> دقیقه</b>
@@ -99,13 +102,16 @@ async function render(c,idx){
  return ctx.startRendering();
 }
 let sel={mood:'calm',style:'amb'},seed=1,blob=null,fn='',ac,src;
+const faDigits=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)),norm=s=>s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک'),hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return 1+(h>>>0)%9999};
+const promptRules={mood:[['calm',/آرام|ریلکس|مطالعه|مدیتیشن|calm|relax|peace/],['happy',/شاد|انرژی|جشن|happy|upbeat|joy/],['sad',/غمگین|احساسی|تنهایی|sad|emotional/],['epic',/حماسی|باشکوه|قهرمان|epic|heroic/],['mys',/رازآلود|مرموز|تاریک|myst|mysterious/],['cos',/کیهانی|فضایی|ستاره|cosmic|space/]],style:[['zh',/چینی|شرق دور|سنتی چین|chinese|china/],['jp',/ژاپنی|ژاپن|ذن|سامورایی|japanese|japan/],['me',/خاورمیانه|عربی|شرقی|عود|middle east|arabic|oriental/],['lofi',/لو.?فای|lofi/],['cin',/سینمایی|فیلم|cinematic/],['el',/الکترونیک|تکنو|electronic|techno/],['ac',/آکوستیک|گیتار|acoustic|guitar/],['pn',/پیانو|piano/],['amb',/امبینت|محیطی|ambient/] ]};
+function applyPrompt(){const text=norm(($('#pr').value||'')+' '+($('#ly').value||''));if(!text.trim())return;for(const [k,r] of promptRules.mood)if(r.test(text)){sel.mood=k;break}for(const [k,r] of promptRules.style)if(r.test(text)){sel.style=k;break}const nums=text.match(/(?:مدت|length|duration)?\s*[:：]?\s*(\d+)/i);if(nums){const d=Math.max(1,Math.min(60,+faDigits(nums[1])));$('#dur').value=d;$('#dl').textContent=d}seed=hash(text);for(const [id,key] of [['#mo','mood'],['#sy','style']]){[...$(id).children].forEach(b=>b.className='');const keys=Object.keys(key=='mood'?MOODS:ST),i=keys.indexOf(sel[key]);if(i>=0)$(id).children[i].className='on'}sd();$('#ms').textContent='پرامپت اعمال شد: '+(MOODS[sel.mood].n)+'، '+ST[sel.style].n}
 const cfg=()=>({mood:sel.mood,style:sel.style,min:+$('#dur').value,seed});
 const mk=(id,o,key)=>{const el=$(id);for(const k in o){const b=document.createElement('button');b.textContent=o[k].n;b.className=k==sel[key]?'on':'';b.onclick=()=>{sel[key]=k;[...el.children].forEach(x=>x.className='');b.className='on'};el.append(b)}};
 mk('#mo',MOODS,'mood');mk('#sy',ST,'style');
 const sd=()=>$('#sd').textContent='نسخه شماره '+seed;sd();
 $('#dur').oninput=e=>$('#dl').textContent=e.target.value;
 $('#rd').onclick=()=>{seed=1+Math.floor(Math.random()*9999);sd()};
-$('#pv').onclick=async()=>{const B=$('#pv');
+$('#pv').onclick=async()=>{applyPrompt();const B=$('#pv');
  if(src){src.stop();return}
  ac=ac||new AudioContext();ac.resume();B.textContent='…';
  const buf=await render(cfg(),1);src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);
@@ -113,7 +119,7 @@ $('#pv').onclick=async()=>{const B=$('#pv');
 const T=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
 const wh=n=>{const b=new DataView(new ArrayBuffer(44)),s=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');b.setUint32(4,36+n*4,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,2,true);b.setUint32(24,SR,true);b.setUint32(28,SR*4,true);b.setUint16(32,4,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*4,true);return new Uint8Array(b.buffer)};
 $('#go').onclick=async()=>{
- const c=cfg(),mp3=!!window.lamejs,G=$('#go'),P=$('#pg'),M=$('#ms');
+ applyPrompt();const c=cfg(),mp3=!!window.lamejs,G=$('#go'),P=$('#pg'),M=$('#ms');
  if(!mp3)c.min=Math.min(c.min,8);
  const total=Math.round(c.min*60*SR),L=Math.round(cl(c)*SR),n=Math.ceil(total/L),enc=mp3?new lamejs.Mp3Encoder(2,SR,128):null,parts=[];
  let crc=0xFFFFFFFF,size=0,carry=null,done=0;
