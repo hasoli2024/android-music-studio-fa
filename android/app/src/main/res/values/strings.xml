@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">استودیو موسیقی پس‌زمینه</string>
+    <string name="title_activity_main">استودیو موسیقی پس‌زمینه</string>
+    <string name="package_name">com.hasoli.musicstudiofa</string>
+    <string name="custom_url_scheme">com.hasoli.musicstudiofa</string>
+</resources>

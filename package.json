@@ -1,0 +1,16 @@
+{
+  "name": "android-music-studio-fa",
+  "version": "1.0.0",
+  "description": "اپلیکیشن فارسی ساخت موسیقی پس‌زمینه",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync android",
+    "build:android": "npm run sync && cd android && ./gradlew assembleDebug",
+    "open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/cli": "^7.4.3"
+  }
+}

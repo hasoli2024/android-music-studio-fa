@@ -1,0 +1,7 @@
+{
+  "appId": "com.hasoli.musicstudiofa",
+  "appName": "استودیو موسیقی پس‌زمینه",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
