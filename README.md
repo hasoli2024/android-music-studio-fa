@@ -27,4 +27,6 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 ## نکات فنی
 
+سبک‌های چینی، ژاپنی و خاورمیانه‌ای با گام‌های شرقی و صدادهی متناسب به برنامه اضافه شده‌اند.
+
 منطق برنامه در `www/index.html` قرار دارد و کدگذار `lamejs` به‌صورت محلی در `www/vendor/lame.min.js` ذخیره شده است. دانلود خروجی با Blob و لینک استاندارد انجام می‌شود تا در Android WebView نیز کار کند.
