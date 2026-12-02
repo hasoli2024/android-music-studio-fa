@@ -23,6 +23,7 @@ button:disabled{opacity:.5}progress{width:100%;margin-top:12px}.file-row{display
 <p class="mu">پرامپت فارسی و انگلیسی پذیرفته می‌شود. متن واردشده روی انتخاب فضا، سبک، ریتم و موتیف موسیقی اثر می‌گذارد. خروجی فعلی بی‌کلام است.</p></div>
 <div class="c"><b>حس و حال</b><div id="mo" class="ch"></div></div>
 <div class="c"><b>سبک</b><div id="sy" class="ch"></div></div>
+ <div class="c"><b>ساز اصلی</b><div id="ins" class="ch"></div><p class="mu">این انتخاب روی ملودی اصلی و رنگ صدای خروجی اثر می‌گذارد.</p></div>
 <div class="c"><b>مدت: <span id="dl">3</span> دقیقه</b>
 <input id="dur" type="range" min="1" max="60" value="3" style="width:100%;margin-top:10px">
 <button id="rd">🎲 نسخه دیگر</button> <span id="sd" class="mu"></span></div>
@@ -32,7 +33,7 @@ button:disabled{opacity:.5}progress{width:100%;margin-top:12px}.file-row{display
 <p id="ms" class="mu"></p>
 <button id="sv" class="m" hidden>⬇ ذخیره فایل موسیقی</button>
 <div class="c"><b>فایل‌های ذخیره‌شده</b><div id="files" class="mu">هنوز فایلی ذخیره نشده است.</div><button id="rf">↻ تازه‌سازی فهرست</button></div>
-<p class="mu">فایل MP3 داخل یک ZIP ذخیره می‌شود؛ بعد از ذخیره، آن را باز کنید. در Android فایل‌ها در پوشه Documents برنامه ذخیره می‌شوند.</p>
+<p class="mu">فایل موسیقی به‌صورت MP3 یا WAV ذخیره می‌شود. در Android فایل‌ها در پوشه Documents برنامه ذخیره می‌شوند.</p>
 </div>
 <script src="vendor/lame.min.js"></script>
 <script>
@@ -49,12 +50,31 @@ ac:{n:'آکوستیک',k:1,rev:.35,arp:['triangle',3500,.5,.1,'up',1.2],bass:['t
 pn:{n:'پیانو',k:.9,rev:.5,arp:['ep',3200,1,.1,'up',2.2],bass:['sine',300,.18,'root'],dr:'',mel:['ep',3800,.09,2,1]},
 zh:{n:'چینی',k:.82,rev:.65,pad:['triangle',1200,1.5,.03],arp:['bell',2800,1,.07,'bell',2],bass:['sine',180,.16,'long'],dr:'soft',mel:['bell',4200,.06,2,1.5],scale:[0,2,4,7,9]},
 jp:{n:'ژاپنی',k:.76,rev:.6,pad:['triangle',1500,1.8,.025],arp:['bell',3200,1,.08,'bell',2.5],bass:['sine',190,.13,'long'],dr:'',mel:['bell',5000,.05,2.5,2],scale:[0,2,5,7,9]},
-me:{n:'خاورمیانه‌ای',k:1.05,rev:.45,pad:['sawtooth',1000,1.2,.018],arp:['triangle',2400,.5,.06,'up',1],bass:['sine',220,.18,'root'],dr:'soft',mel:['sawtooth',2200,.06,1,1],scale:[0,1,4,5,7,8,11]}};
-const PP={calm:[[0,5,3,4],[0,3,0,4],[5,3,0,4],[0,2,3,4]],happy:[[0,4,5,3],[0,3,4,0],[3,4,0,5],[0,2,5,4]],sad:[[0,5,2,6],[0,3,6,5],[0,6,5,4],[5,6,0,2]],epic:[[0,6,5,6],[0,5,2,6],[0,2,6,5],[0,3,5,6]],mys:[[0,1,0,6],[0,5,1,0],[0,6,5,1],[0,3,1,0]],cos:[[0,1,4,1],[0,1,5,4],[0,5,1,4],[0,2,1,0]]},HR={amb:2,lofi:1,cin:2,el:1,ac:1,pn:2},AP=[[0,1,2,3,2,1],[0,2,1,3,2,1],[3,2,1,0,1,2],[0,1,2,1,3,2]];
+me:{n:'خاورمیانه‌ای',k:1.05,rev:.45,pad:['sawtooth',1000,1.2,.018],arp:['triangle',2400,.5,.06,'up',1],bass:['sine',220,.18,'root'],dr:'soft',mel:['sawtooth',2200,.06,1,1],scale:[0,1,4,5,7,8,11]},
+cl:{n:'کلاسیک',k:.82,rev:.75,pad:['sawtooth',800,2,.012],arp:['triangle',2800,1,.05,'up',1.5],bass:['sine',180,.16,'long'],dr:'',mel:['sawtooth',3000,.06,2,1.5]},
+ja:{n:'جاز',k:1.02,rev:.42,pad:['triangle',1000,.8,.015],arp:['ep',2600,.5,.08,'up',.75],bass:['triangle',260,.18,'root'],dr:'soft',mel:['ep',3300,.08,.8,.75]},
+ro:{n:'راک',k:1.12,rev:.38,pad:['sawtooth',900,.35,.01],arp:['square',2200,.5,.04,'up',.5],bass:['sawtooth',180,.2,'eighth'],dr:'four',mel:['sawtooth',2400,.04,.6,.5]},
+po:{n:'پاپ',k:1.08,rev:.3,pad:['sawtooth',1100,.5,.012],arp:['triangle',2600,.5,.06,'up',.5],bass:['sawtooth',220,.18,'root'],dr:'four',mel:['square',3000,.05,.8,.75]},
+fo:{n:'فولک',k:.94,rev:.48,pad:['triangle',900,1,.018],arp:['triangle',2300,.5,.08,'up',1],bass:['triangle',220,.16,'root'],dr:'soft',mel:['triangle',2800,.08,1,1]},
+bl:{n:'بلوز',k:.9,rev:.4,pad:['sawtooth',850,.7,.012],arp:['triangle',2100,.5,.07,'up',1],bass:['triangle',190,.18,'root'],dr:'soft',mel:['sawtooth',2600,.07,1,1]},
+rg:{n:'رِگِی',k:.88,rev:.34,pad:['square',900,.35,.008],arp:['triangle',2400,.5,.06,'up',.5],bass:['sine',150,.22,'root'],dr:'soft',mel:['square',2400,.05,.8,.75]},
+hh:{n:'هیپ‌هاپ',k:.82,rev:.22,pad:['square',700,.25,.008],arp:['sawtooth',2200,.25,.04,'up',.25],bass:['sawtooth',120,.24,'eighth'],dr:'four',mel:['square',2500,.04,.5,.5]}};
+const INSTRUMENTS={
+ guitar:{n:'گیتار 🎸',type:'triangle',cut:2100,attack:.018,rel:.45,oct:0,pluck:true},
+ violin:{n:'ویولن 🎻',type:'sawtooth',cut:3200,attack:.28,rel:1.1,oct:0,strings:true},
+ piano:{n:'پیانو 🎹',type:'ep',cut:4200,attack:.006,rel:.8,oct:0},
+ oud:{n:'عود 🪕',type:'triangle',cut:1800,attack:.012,rel:.55,oct:0,pluck:true},
+ flute:{n:'فلوت 🪈',type:'sine',cut:3000,attack:.12,rel:.35,oct:12,breath:true},
+ santur:{n:'سنتور',type:'bell',cut:5200,attack:.004,rel:.65,oct:12,pluck:true},
+ synth:{n:'سینتی‌سایزر',type:'square',cut:3600,attack:.04,rel:.35,oct:0},
+ bass:{n:'بیس 🎸',type:'sawtooth',cut:900,attack:.025,rel:.35,oct:-12},
+ drums:{n:'درامز 🥁',type:'triangle',cut:4200,attack:.002,rel:.12,oct:0,drums:true}
+};
+const PP={calm:[[0,5,3,4],[0,3,0,4],[5,3,0,4],[0,2,3,4]],happy:[[0,4,5,3],[0,3,4,0],[3,4,0,5],[0,2,5,4]],sad:[[0,5,2,6],[0,3,6,5],[0,6,5,4],[5,6,0,2]],epic:[[0,6,5,6],[0,5,2,6],[0,2,6,5],[0,3,5,6]],mys:[[0,1,0,6],[0,5,1,0],[0,6,5,1],[0,3,1,0]],cos:[[0,1,4,1],[0,1,5,4],[0,5,1,4],[0,2,1,0]]},HR={amb:2,lofi:1,cin:2,el:1,ac:1,pn:2,zh:2,jp:2,me:1,cl:2,ja:1,ro:1,po:1,fo:1,bl:1,rg:1,hh:1},AP=[[0,1,2,3,2,1],[0,2,1,3,2,1],[3,2,1,0,1,2],[0,1,2,1,3,2]];
 const cl=c=>32*60/(MOODS[c.mood].bpm*ST[c.style].k);
 const mf=n=>440*2**((n-69)/12);
 async function render(c,idx){
- const m=MOODS[c.mood],s=ST[c.style],R=rng(c.seed*7919+idx*13+1),b=60/(m.bpm*s.k),bar=4*b,len=8*bar,sec=Math.floor(idx/4),tn=43+c.seed%12+(sec%4==2?5:0),E=[.6,.85,1,.85][idx%4],on=idx%4>0,hr=HR[c.style],PR=PP[c.mood][(sec+c.seed)%4],PB=hr==1?[...PR,...PR.slice(0,3),4]:PR.flatMap(x=>[x,x]),AQ=AP[(sec+c.seed)%4];
+ const m=MOODS[c.mood],s=ST[c.style],ins=INSTRUMENTS[c.instrument]||INSTRUMENTS.piano,R=rng(c.seed*7919+idx*13+1),b=60/(m.bpm*s.k),bar=4*b,len=8*bar,sec=Math.floor(idx/4),tn=43+c.seed%12+(sec%4==2?5:0),E=[.6,.85,1,.85][idx%4],on=idx%4>0,hr=HR[c.style],PR=PP[c.mood][(sec+c.seed)%4],PB=hr==1?[...PR,...PR.slice(0,3),4]:PR.flatMap(x=>[x,x]),AQ=AP[(sec+c.seed)%4];
  const ctx=new OfflineAudioContext(2,Math.ceil((len+4)*SR),SR),mas=ctx.createGain(),cp=ctx.createDynamicsCompressor(),rv=ctx.createConvolver(),wet=ctx.createGain(),bus=ctx.createGain();
  mas.gain.value=.6;cp.threshold.value=-20;cp.ratio.value=3;cp.attack.value=.01;cp.release.value=.3;const sh=ctx.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++)cv[i]=Math.tanh((i/512-1)*.9)/Math.tanh(.9);sh.curve=cv;sh.oversample='2x';mas.connect(cp);cp.connect(sh);sh.connect(ctx.destination);
  const ir=ctx.createBuffer(2,SR*3,SR);for(let h=0;h<2;h++){const d=ir.getChannelData(h);let y=0;for(let i=0;i<d.length;i++){const k=i/d.length,al=.3*(1-k)**2+.03;y+=((Math.random()*2-1)-y)*al;d[i]=i<SR*.02?0:y*Math.exp(-6.5*k)}}
@@ -87,13 +107,13 @@ async function render(c,idx){
     if(ph==3&&k==ns-1)q=[0,3,5,8][Math.floor(R()*4)];
     const t=ph*2*bar+k*g;if(t>=len-b)return;const pcs=[0,2,4,6].map(w=>deg(PB[Math.min(7,Math.floor(t/bar))]+w)%12);
     if(Math.round(t/b*4)/4%2==0)for(const dd of[0,1,-1,2,-2]){const z=q+dd;if(z>=0&&z<10&&pcs.includes(pp(z)%12)){q=z;break}}
-    v({type:mt,f:mf(pp(q)),t,d:md*b,g:mg*E,cut:mc,pl:1,pan:.2,rel:.5})})}}
- if(on&&s.dr&&c.mood!='epic')for(let k=0;k<32;k++){const t=k*b,q=k%4,dg=s.dr;
+    v({type:ins.type,f:mf(pp(q)+ins.oct),t,d:md*b,g:mg*E*(ins.strings?.72:1),cut:ins.cut||mc,pl:ins.pluck||ins.type=='bell',pan:.2,rel:ins.rel||.5})})}}
+ if(on&&s.dr&&c.mood!='epic'&&c.instrument!='drums')for(let k=0;k<32;k++){const t=k*b,q=k%4,dg=s.dr;
   if(dg=='four'){kick(t,.9);nz(t+b/2,.06,.06,7000);if(q%2)nz(t,.15,.25,1500)}
   else if(dg=='lofi'){if(q==0||(q==2&&k%8==2))kick(t,.7);if(q%2)nz(t,.2,.3,1200);nz(t+b/2+b*.12,.05,.05,7000);nz(t,.04,.035,7000)}
   else if(dg=='cine'){if(q==0)kick(t,k%8?.6:1);if(k%8==6)kick(t+b/2,.7)}
   else{if(q==0||q==2)kick(t,.45);nz(t,.04,.03,8000);nz(t+b/2,.04,.025,8000)}}
- if(c.mood=='epic'){const tom=(t,g,f)=>{g*=(.6+.25*E)*(.9+Math.random()*.2);const o=ctx.createOscillator(),o2=ctx.createOscillator(),a=ctx.createGain(),a2=ctx.createGain();
+ if(c.mood=='epic'||c.instrument=='drums'){const tom=(t,g,f)=>{g*=(.6+.25*E)*(.9+Math.random()*.2);const o=ctx.createOscillator(),o2=ctx.createOscillator(),a=ctx.createGain(),a2=ctx.createGain();
   o.frequency.setValueAtTime(f*2,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+.9);
   o2.type='triangle';o2.frequency.setValueAtTime(f*3.1,t);o2.frequency.exponentialRampToValueAtTime(f*1.6,t+.05);a2.gain.setValueAtTime(g*.5,t);a2.gain.exponentialRampToValueAtTime(.001,t+.25);
   o.connect(a);o2.connect(a2);a.connect(bus);a2.connect(bus);o.start(t);o2.start(t);o.stop(t+1);o2.stop(t+.3);nz(t,.05,g*.35,1200)};
@@ -102,13 +122,13 @@ async function render(c,idx){
    if(fill)for(let q=0;q<8;q++)tom(t0+3*b+q*b/8,.35+q*.09,q%2?80:62)}}
  return ctx.startRendering();
 }
-let sel={mood:'calm',style:'amb'},seed=1,blob=null,audioBlob=null,fn='',audioFn='',ac,src;
+let sel={mood:'calm',style:'amb',instrument:'piano'},seed=1,blob=null,audioBlob=null,fn='',audioFn='',ac,src;
 const faDigits=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)),norm=s=>s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک'),hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return 1+(h>>>0)%9999};
-const promptRules={mood:[['calm',/آرام|ریلکس|مطالعه|مدیتیشن|calm|relax|peace/],['happy',/شاد|انرژی|جشن|happy|upbeat|joy/],['sad',/غمگین|احساسی|تنهایی|sad|emotional/],['epic',/حماسی|باشکوه|قهرمان|epic|heroic/],['mys',/رازآلود|مرموز|تاریک|myst|mysterious/],['cos',/کیهانی|فضایی|ستاره|cosmic|space/]],style:[['zh',/چینی|شرق دور|سنتی چین|chinese|china/],['jp',/ژاپنی|ژاپن|ذن|سامورایی|japanese|japan/],['me',/خاورمیانه|عربی|شرقی|عود|middle east|arabic|oriental/],['lofi',/لو.?فای|lofi/],['cin',/سینمایی|فیلم|cinematic/],['el',/الکترونیک|تکنو|electronic|techno/],['ac',/آکوستیک|گیتار|acoustic|guitar/],['pn',/پیانو|piano/],['amb',/امبینت|محیطی|ambient/] ]};
-function applyPrompt(){const text=norm(($('#pr').value||'')+' '+($('#ly').value||''));if(!text.trim())return;for(const [k,r] of promptRules.mood)if(r.test(text)){sel.mood=k;break}for(const [k,r] of promptRules.style)if(r.test(text)){sel.style=k;break}const nums=text.match(/(?:مدت|length|duration)?\s*[:：]?\s*(\d+)/i);if(nums){const d=Math.max(1,Math.min(60,+faDigits(nums[1])));$('#dur').value=d;$('#dl').textContent=d}seed=hash(text);for(const [id,key] of [['#mo','mood'],['#sy','style']]){[...$(id).children].forEach(b=>b.className='');const keys=Object.keys(key=='mood'?MOODS:ST),i=keys.indexOf(sel[key]);if(i>=0)$(id).children[i].className='on'}sd();$('#ms').textContent='پرامپت اعمال شد: '+(MOODS[sel.mood].n)+'، '+ST[sel.style].n}
-const cfg=()=>({mood:sel.mood,style:sel.style,min:+$('#dur').value,seed});
+const promptRules={mood:[['calm',/آرام|ریلکس|مطالعه|مدیتیشن|calm|relax|peace/],['happy',/شاد|انرژی|جشن|happy|upbeat|joy/],['sad',/غمگین|احساسی|تنهایی|sad|emotional/],['epic',/حماسی|باشکوه|قهرمان|epic|heroic/],['mys',/رازآلود|مرموز|تاریک|myst|mysterious/],['cos',/کیهانی|فضایی|ستاره|cosmic|space/]],style:[['zh',/چینی|شرق دور|سنتی چین|chinese|china/],['jp',/ژاپنی|ژاپن|ذن|سامورایی|japanese|japan/],['me',/خاورمیانه|عربی|شرقی|عود|middle east|arabic|oriental/],['lofi',/لو.?فای|lofi/],['cin',/سینمایی|فیلم|cinematic/],['el',/الکترونیک|تکنو|electronic|techno/],['ac',/آکوستیک|acoustic/],['pn',/پیانو|piano/],['amb',/امبینت|محیطی|ambient/],['cl',/کلاسیک|classical|classic/],['ja',/جاز|jazz/],['ro',/راک|rock/],['po',/پاپ|pop/],['fo',/فولک|محلی|folk/],['bl',/بلوز|blues/],['rg',/رگ.?ی|reggae/],['hh',/هیپ.?هاپ|رپ|hip.?hop|rap/]],instrument:[['guitar',/گیتار|guitar/],['violin',/ویولن|ویلن|کمانچه|violin|fiddle/],['piano',/پیانو|piano/],['oud',/عود|بربط|oud/],['flute',/فلوت|نی|flute/],['santur',/سنتور|سنتورک|dulcimer/],['synth',/سینت|سینتی.?سایزر|synth|lead/],['bass',/بیس|bass/],['drums',/درام|درامز|ضرب|پرکاشن|drum|percussion/]]};
+function applyPrompt(){const text=norm(($('#pr').value||'')+' '+($('#ly').value||''));if(!text.trim())return;for(const [k,r] of promptRules.mood)if(r.test(text)){sel.mood=k;break}for(const [k,r] of promptRules.style)if(r.test(text)){sel.style=k;break}for(const [k,r] of promptRules.instrument)if(r.test(text)){sel.instrument=k;break}const nums=text.match(/(?:مدت|length|duration)?\s*[:：]?\s*(\d+)/i);if(nums){const d=Math.max(1,Math.min(60,+faDigits(nums[1])));$('#dur').value=d;$('#dl').textContent=d}seed=hash(text);for(const [id,key,obj] of [['#mo','mood',MOODS],['#sy','style',ST],['#ins','instrument',INSTRUMENTS]]){[...$(id).children].forEach(b=>b.className='');const i=Object.keys(obj).indexOf(sel[key]);if(i>=0)$(id).children[i].className='on'}sd();$('#ms').textContent='پرامپت اعمال شد: '+(MOODS[sel.mood].n)+'، '+ST[sel.style].n+'، '+INSTRUMENTS[sel.instrument].n}
+const cfg=()=>({mood:sel.mood,style:sel.style,instrument:sel.instrument,min:+$('#dur').value,seed});
 const mk=(id,o,key)=>{const el=$(id);for(const k in o){const b=document.createElement('button');b.textContent=o[k].n;b.className=k==sel[key]?'on':'';b.onclick=()=>{sel[key]=k;[...el.children].forEach(x=>x.className='');b.className='on'};el.append(b)}};
-mk('#mo',MOODS,'mood');mk('#sy',ST,'style');
+mk('#mo',MOODS,'mood');mk('#sy',ST,'style');mk('#ins',INSTRUMENTS,'instrument');
 const sd=()=>$('#sd').textContent='نسخه شماره '+seed;sd();
 $('#dur').oninput=e=>$('#dl').textContent=e.target.value;
 $('#rd').onclick=()=>{seed=1+Math.floor(Math.random()*9999);sd()};
