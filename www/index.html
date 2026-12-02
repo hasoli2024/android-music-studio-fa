@@ -18,17 +18,19 @@ button:disabled{opacity:.5}progress{width:100%;margin-top:12px}.file-row{display
 </style></head><body><div class="w">
 <h1>🎹 استودیو موسیقی پس‌زمینه</h1>
 <p class="mu">برای ویدیو، پادکست و ریل؛ موسیقی بدون کپی‌رایت که همین‌جا ساخته می‌شود.</p>
-<div class="c"><b>پرامپت موسیقی</b><textarea id="pr" dir="auto" placeholder="مثلاً: یک موسیقی آرام ژاپنی برای مطالعه، با فضای بارانی و مینیمال"></textarea>
-<b>متن ترانه یا ایدهٔ تکمیلی <span class="mu">(اختیاری)</span></b><textarea id="ly" dir="auto" placeholder="مثلاً: شب آرام است و صدای باران می‌آید…"></textarea>
-<p class="mu">پرامپت فارسی و انگلیسی پذیرفته می‌شود. متن واردشده روی انتخاب فضا، سبک، ریتم و موتیف موسیقی اثر می‌گذارد. خروجی فعلی بی‌کلام است.</p></div>
+<div class="c"><b>ساز اصلی</b><div id="ins" class="ch"></div><p class="mu">اول ساز موردنظر را انتخاب کنید؛ این انتخاب روی ملودی و رنگ صدای خروجی اثر می‌گذارد.</p></div>
+<div class="c"><b>سبک موسیقی</b><div id="sy" class="ch"></div></div>
 <div class="c"><b>حس و حال</b><div id="mo" class="ch"></div></div>
-<div class="c"><b>سبک</b><div id="sy" class="ch"></div></div>
- <div class="c"><b>ساز اصلی</b><div id="ins" class="ch"></div><p class="mu">این انتخاب روی ملودی اصلی و رنگ صدای خروجی اثر می‌گذارد.</p></div>
+<div class="c"><b>پرامپت دلخواه</b><textarea id="pr" dir="auto" placeholder="مثلاً: یک موسیقی آرامش‌بخش با گیتار و صدای باران برای مطالعه"></textarea>
+<b>متن ترانه یا ایدهٔ تکمیلی <span class="mu">(اختیاری)</span></b><textarea id="ly" dir="auto" placeholder="مثلاً: شب آرام است و صدای باران می‌آید…"></textarea>
+<p class="mu">پرامپت فارسی و انگلیسی پذیرفته می‌شود و می‌تواند حس، سبک و ساز را تغییر دهد.</p></div>
 <div class="c"><b>مدت: <span id="dl">3</span> دقیقه</b>
 <input id="dur" type="range" min="1" max="60" value="3" style="width:100%;margin-top:10px">
 <button id="rd">🎲 نسخه دیگر</button> <span id="sd" class="mu"></span></div>
-<button id="pv">▶ پیش‌نمایش</button>
-<button id="go" class="m">ساخت آهنگ</button>
+<button id="pv">▶ پیش‌نمایش کوتاه</button>
+<button id="demo" class="m">🎧 ساخت دمو رایگان یک‌دقیقه‌ای</button>
+<button id="go" class="m">ساخت آهنگ کامل</button>
+<div class="c"><b>اشتراک حرفه‌ای</b><p class="mu">با اشتراک، ساخت خروجی‌های بیشتر از یک دقیقه و استفادهٔ کامل از امکانات فعال می‌شود.</p><button id="sub" class="m">💳 خرید اشتراک</button><p id="paymsg" class="mu"></p></div>
 <progress id="pg" hidden max="1" value="0"></progress>
 <p id="ms" class="mu"></p>
 <button id="sv" class="m" hidden>⬇ ذخیره فایل موسیقی</button>
@@ -122,7 +124,7 @@ async function render(c,idx){
    if(fill)for(let q=0;q<8;q++)tom(t0+3*b+q*b/8,.35+q*.09,q%2?80:62)}}
  return ctx.startRendering();
 }
-let sel={mood:'calm',style:'amb',instrument:'piano'},seed=1,blob=null,audioBlob=null,fn='',audioFn='',ac,src;
+let sel={mood:'calm',style:'amb',instrument:'piano'},seed=1,blob=null,audioBlob=null,fn='',audioFn='',ac,src,isPro=localStorage.getItem('musicstudio_pro')==='1',demoMode=false;
 const faDigits=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)),norm=s=>s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک'),hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return 1+(h>>>0)%9999};
 const promptRules={mood:[['calm',/آرام|ریلکس|مطالعه|مدیتیشن|calm|relax|peace/],['happy',/شاد|انرژی|جشن|happy|upbeat|joy/],['sad',/غمگین|احساسی|تنهایی|sad|emotional/],['epic',/حماسی|باشکوه|قهرمان|epic|heroic/],['mys',/رازآلود|مرموز|تاریک|myst|mysterious/],['cos',/کیهانی|فضایی|ستاره|cosmic|space/]],style:[['zh',/چینی|شرق دور|سنتی چین|chinese|china/],['jp',/ژاپنی|ژاپن|ذن|سامورایی|japanese|japan/],['me',/خاورمیانه|عربی|شرقی|عود|middle east|arabic|oriental/],['lofi',/لو.?فای|lofi/],['cin',/سینمایی|فیلم|cinematic/],['el',/الکترونیک|تکنو|electronic|techno/],['ac',/آکوستیک|acoustic/],['pn',/پیانو|piano/],['amb',/امبینت|محیطی|ambient/],['cl',/کلاسیک|classical|classic/],['ja',/جاز|jazz/],['ro',/راک|rock/],['po',/پاپ|pop/],['fo',/فولک|محلی|folk/],['bl',/بلوز|blues/],['rg',/رگ.?ی|reggae/],['hh',/هیپ.?هاپ|رپ|hip.?hop|rap/]],instrument:[['guitar',/گیتار|guitar/],['violin',/ویولن|ویلن|کمانچه|violin|fiddle/],['piano',/پیانو|piano/],['oud',/عود|بربط|oud/],['flute',/فلوت|نی|flute/],['santur',/سنتور|سنتورک|dulcimer/],['synth',/سینت|سینتی.?سایزر|synth|lead/],['bass',/بیس|bass/],['drums',/درام|درامز|ضرب|پرکاشن|drum|percussion/]]};
 function applyPrompt(){const text=norm(($('#pr').value||'')+' '+($('#ly').value||''));if(!text.trim())return;for(const [k,r] of promptRules.mood)if(r.test(text)){sel.mood=k;break}for(const [k,r] of promptRules.style)if(r.test(text)){sel.style=k;break}for(const [k,r] of promptRules.instrument)if(r.test(text)){sel.instrument=k;break}const nums=text.match(/(?:مدت|length|duration)?\s*[:：]?\s*(\d+)/i);if(nums){const d=Math.max(1,Math.min(60,+faDigits(nums[1])));$('#dur').value=d;$('#dl').textContent=d}seed=hash(text);for(const [id,key,obj] of [['#mo','mood',MOODS],['#sy','style',ST],['#ins','instrument',INSTRUMENTS]]){[...$(id).children].forEach(b=>b.className='');const i=Object.keys(obj).indexOf(sel[key]);if(i>=0)$(id).children[i].className='on'}sd();$('#ms').textContent='پرامپت اعمال شد: '+(MOODS[sel.mood].n)+'، '+ST[sel.style].n+'، '+INSTRUMENTS[sel.instrument].n}
@@ -132,6 +134,8 @@ mk('#mo',MOODS,'mood');mk('#sy',ST,'style');mk('#ins',INSTRUMENTS,'instrument');
 const sd=()=>$('#sd').textContent='نسخه شماره '+seed;sd();
 $('#dur').oninput=e=>$('#dl').textContent=e.target.value;
 $('#rd').onclick=()=>{seed=1+Math.floor(Math.random()*9999);sd()};
+$('#demo').onclick=()=>{demoMode=true;const d=$('#dur');d.value=1;$('#dl').textContent='1';$('#ms').textContent='دموی یک‌دقیقه‌ای در حال آماده‌سازی است…';$('#go').click()};
+$('#sub').onclick=()=>{$('#paymsg').textContent='پرداخت واقعی هنوز به درگاه و سرور اشتراک متصل نشده است؛ بعد از انتخاب درگاه، این دکمه به صفحه پرداخت وصل می‌شود.'};
 $('#pv').onclick=async()=>{applyPrompt();const B=$('#pv');
  if(src){src.stop();return}
  ac=ac||new AudioContext();ac.resume();B.textContent='…';
@@ -140,7 +144,7 @@ $('#pv').onclick=async()=>{applyPrompt();const B=$('#pv');
 const T=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
 const wh=n=>{const b=new DataView(new ArrayBuffer(44)),s=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');b.setUint32(4,36+n*4,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,2,true);b.setUint32(24,SR,true);b.setUint32(28,SR*4,true);b.setUint16(32,4,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*4,true);return new Uint8Array(b.buffer)};
 $('#go').onclick=async()=>{
- applyPrompt();const c=cfg(),mp3=!!window.lamejs,G=$('#go'),P=$('#pg'),M=$('#ms');
+ applyPrompt();if(demoMode){$('#dur').value=1;$('#dl').textContent='1'}const requested=+$('#dur').value,M=$('#ms');if(!isPro&&!demoMode&&requested>1){M.textContent='برای ساخت بیشتر از یک دقیقه، ابتدا اشتراک تهیه کنید.';$('#sub').scrollIntoView({behavior:'smooth',block:'center'});return}const c=cfg(),mp3=!!window.lamejs,G=$('#go'),P=$('#pg');
  if(!mp3)c.min=Math.min(c.min,8);
  const total=Math.round(c.min*60*SR),L=Math.round(cl(c)*SR),n=Math.ceil(total/L),enc=mp3?new lamejs.Mp3Encoder(2,SR,128):null,parts=[];
  let crc=0xFFFFFFFF,size=0,carry=null,done=0;
@@ -168,7 +172,7 @@ $('#go').onclick=async()=>{
  audioBlob=new Blob(parts,{type:mp3?'audio/mpeg':'audio/wav'});audioFn=fn.replace(/\.zip$/,mp3?'.mp3':'.wav');
  M.textContent='آماده شد ✅ ('+(blob.size/1048576).toFixed(1)+' مگابایت)';$('#sv').hidden=false;
  }catch(e){M.textContent='ساخت متوقف شد: '+(e.message||e)}
- G.disabled=false;P.hidden=true};
+ G.disabled=false;P.hidden=true;demoMode=false};
 const cap=()=>window.Capacitor?.Plugins||{},fs=()=>cap().Filesystem,share=()=>cap().Share,DIR=()=>cap().Filesystem?.Directory?.Documents||'DOCUMENTS',metaKey='bgm_saved_meta';
 const blob64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(b)}),savedMeta=()=>{try{return JSON.parse(localStorage.getItem(metaKey)||'{}')}catch{return{}}},saveMeta=m=>localStorage.setItem(metaKey,JSON.stringify(m));
 async function refreshFiles(){const box=$('#files'),f=fs();if(!f){box.textContent='فهرست native فقط داخل نسخه Android در دسترس است.';return}try{const r=await f.readdir({path:'',directory:DIR()});const files=(r.files||[]).filter(x=>/\.(zip|mp3|wav)$/i.test(x.name));if(!files.length){box.textContent='هنوز فایلی ذخیره نشده است.';return}const m=savedMeta();box.innerHTML='';files.sort((a,b)=>(b.mtime||0)-(a.mtime||0)).forEach(x=>{const row=document.createElement('div');row.className='file-row';const name=document.createElement('span');name.className='file-name';name.textContent=x.name;const play=document.createElement('button');play.textContent='▶';play.title='پخش';play.onclick=()=>playFile(x.name);const sh=document.createElement('button');sh.textContent='↗';sh.title='اشتراک‌گذاری';sh.onclick=()=>shareFile(x.name);const rn=document.createElement('button');rn.textContent='✎';rn.title='تغییر نام';rn.onclick=()=>renameFile(x.name);const del=document.createElement('button');del.textContent='×';del.title='حذف';del.onclick=()=>deleteFile(x.name);row.append(name,play,sh,rn,del);box.append(row)})}catch(e){box.textContent='خواندن فایل‌ها ممکن نشد: '+(e.message||e)}}
